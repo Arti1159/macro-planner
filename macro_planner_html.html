@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="MACRO PLANNER">
+<title>MACRO PLANNER</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #0a0a0a;
+    font-family: 'Arial Black', Impact, sans-serif;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+
+  /* HEADER */
+  .header { text-align: center; border-bottom: 1px solid #2a2a2a; padding-bottom: 20px; margin-bottom: 24px; }
+  .header .sub { font-size: 10px; letter-spacing: .4em; color: #444; margin-bottom: 6px; }
+  .header h1 { font-size: 28px; font-weight: 900; color: #fff; letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 0 30px rgba(255,255,255,.1); line-height: 1.1; }
+  .header .date { font-size: 10px; letter-spacing: .3em; color: #333; margin-top: 6px; }
+
+  /* DASHBOARD */
+  .dashboard { background: #0f0f0f; border: 1px solid #2a2a2a; border-top: 2px solid #555; padding: 18px; margin-bottom: 24px; }
+  .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .dash-title { font-size: 11px; letter-spacing: .2em; color: #888; font-weight: 900; }
+  .btn-reset { background: transparent; border: 1px solid #333; color: #555; padding: 3px 12px; cursor: pointer; font-size: 9px; letter-spacing: .2em; font-family: inherit; text-transform: uppercase; }
+  .btn-reset:active { border-color: #666; color: #888; }
+
+  .kcal-num { font-size: 52px; font-weight: 900; text-align: center; line-height: 1; letter-spacing: -.02em; transition: color .3s; }
+  .kcal-meta { font-size: 10px; color: #333; letter-spacing: .3em; text-align: center; margin-top: 2px; }
+  .bar-wrap { background: #111; border: 1px solid #222; height: 10px; margin: 10px 0; overflow: hidden; }
+  .bar-fill { height: 100%; transition: width .4s ease, background .3s; }
+
+  .macro-row { margin-bottom: 12px; }
+  .macro-labels { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; letter-spacing: .12em; }
+  .macro-name { font-weight: 800; color: #aaa; }
+  .macro-val { font-weight: 800; }
+  .bar-sm { background: #111; border: 1px solid #333; height: 8px; overflow: hidden; }
+  .bar-sm-fill { height: 100%; transition: width .4s ease, background .3s; }
+
+  .tip { margin-top: 14px; padding: 10px 14px; background: #111; border: 1px solid #2a2a2a; font-size: 11px; color: #888; text-align: center; letter-spacing: .1em; text-transform: uppercase; display: none; }
+
+  /* COMIDAS */
+  .meal-section { margin-bottom: 20px; }
+  .meal-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; border-bottom: 1px solid #2a2a2a; padding-bottom: 8px; margin-bottom: 10px; user-select: none; }
+  .meal-title { font-weight: 900; font-size: 13px; color: #fff; letter-spacing: .2em; }
+  .meal-meta { display: flex; align-items: center; gap: 10px; }
+  .meal-kcal { font-size: 10px; color: #666; letter-spacing: .15em; }
+  .meal-toggle { color: #333; font-size: 12px; }
+
+  .options { display: flex; flex-direction: column; gap: 6px; }
+  .option {
+    background: #0f0f0f; border: 1px solid #1e1e1e; border-left: 3px solid #222;
+    padding: 11px 14px; cursor: pointer; transition: all .15s; user-select: none;
+  }
+  .option.sel { background: #1a1a1a; border-color: #666; border-left-color: #fff; }
+  .option:active { opacity: .8; }
+  .opt-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .opt-name { font-weight: 900; font-size: 12px; color: #777; letter-spacing: .12em; }
+  .option.sel .opt-name { color: #fff; }
+  .opt-kcal { font-size: 12px; font-weight: 900; color: #444; letter-spacing: .05em; }
+  .option.sel .opt-kcal { color: #fff; }
+  .opt-detail { font-size: 10px; color: #444; margin-bottom: 7px; letter-spacing: .05em; }
+  .opt-pills { display: flex; gap: 6px; }
+  .pill { font-size: 10px; color: #444; border: 1px solid #222; padding: 1px 7px; letter-spacing: .1em; font-weight: 900; }
+  .option.sel .pill { color: #aaa; border-color: #444; }
+
+  /* FOOTER */
+  .footer { text-align: center; margin-top: 28px; font-size: 9px; color: #222; letter-spacing: .3em; border-top: 1px solid #1a1a1a; padding-top: 14px; }
+
+  /* INSTALL BANNER */
+  .install-banner { background: #111; border: 1px solid #2a2a2a; border-left: 3px solid #fff; padding: 12px 14px; margin-bottom: 20px; font-size: 11px; color: #777; letter-spacing: .08em; line-height: 1.6; }
+  .install-banner strong { color: #aaa; display: block; margin-bottom: 4px; letter-spacing: .15em; }
+  .install-close { float: right; cursor: pointer; color: #444; font-size: 14px; margin-left: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Install hint (solo aparece si no está instalada) -->
+  <div class="install-banner" id="installBanner">
+    <span class="install-close" onclick="document.getElementById('installBanner').style.display='none'">✕</span>
+    <strong>☩ INSTALAR EN IPHONE</strong>
+    Toca <strong style="color:#aaa">Compartir</strong> → <strong style="color:#aaa">Agregar a pantalla de inicio</strong> para usarla como app sin abrir Safari.
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="sub">— FEED THE BEAST —</div>
+    <h1>MACRO<br>PLANNER</h1>
+    <div class="date" id="dateLabel"></div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="dashboard">
+    <div class="dash-header">
+      <span class="dash-title">TOTAL DEL DÍA</span>
+      <button class="btn-reset" onclick="resetAll()">RESET</button>
+    </div>
+    <div class="kcal-num" id="kcalNum">0</div>
+    <div class="kcal-meta">/ 2400 KCAL</div>
+    <div class="bar-wrap"><div class="bar-fill" id="kcalBar" style="width:0%;background:#333"></div></div>
+
+    <div class="macro-row">
+      <div class="macro-labels"><span class="macro-name">PROTEÍNA</span><span class="macro-val" id="pVal" style="color:#444">0g / 180g · —</span></div>
+      <div class="bar-sm"><div class="bar-sm-fill" id="pBar" style="width:0%;background:#333"></div></div>
+    </div>
+    <div class="macro-row">
+      <div class="macro-labels"><span class="macro-name">CARBOHIDRATOS</span><span class="macro-val" id="cVal" style="color:#444">0g / 230g · —</span></div>
+      <div class="bar-sm"><div class="bar-sm-fill" id="cBar" style="width:0%;background:#333"></div></div>
+    </div>
+    <div class="macro-row">
+      <div class="macro-labels"><span class="macro-name">GRASAS</span><span class="macro-val" id="gVal" style="color:#444">0g / 70g · —</span></div>
+      <div class="bar-sm"><div class="bar-sm-fill" id="gBar" style="width:0%;background:#333"></div></div>
+    </div>
+    <div class="tip" id="tipBox"></div>
+  </div>
+
+  <!-- Comidas generadas por JS -->
+  <div id="meals"></div>
+
+  <div class="footer">PESOS EN GRAMOS CRUDOS · METAS: GANAR MÚSCULO · MMXXVI</div>
+</div>
+
+<script>
+const METAS = { kcal: 2400, p: 180, c: 230, g: 70 };
+
+const DATA = {
+  desayuno: {
+    label: "☩ DESAYUNO",
+    opciones: [
+      { n: "EL CLÁSICO", d: "5 huevos (275g) · 60g pan integral · 120g plátano", kcal:510, p:38, c:52, g:22 },
+      { n: "CLÁSICO CON PALTA", d: "5 huevos (275g) · 60g pan integral · 75g palta", kcal:520, p:37, c:28, g:33 },
+      { n: "SIN PAN, MÁS LIMPIO", d: "5 huevos (275g) · 200g camote crudo · 120g plátano", kcal:530, p:37, c:58, g:22 },
+      { n: "AVENA PROTEICA", d: "40g avena · 200g yogur griego · 120g plátano", kcal:490, p:38, c:62, g:8 },
+      { n: "MIXTO SALADO/DULCE", d: "3 huevos (165g) · 80g queso fresco Laive · 60g pan integral · 120g plátano", kcal:520, p:42, c:50, g:22 },
+    ]
+  },
+  almuerzo: {
+    label: "⚔ ALMUERZO",
+    opciones: [
+      { n: "POLLO + ARROZ", d: "200g pechuga cruda · 90g arroz crudo · 150g brócoli · 10g aceite oliva", kcal:720, p:62, c:75, g:15 },
+      { n: "POLLO + CAMOTE", d: "200g pechuga cruda · 200g camote crudo · 150g espinaca · 10g aceite oliva", kcal:710, p:60, c:72, g:14 },
+      { n: "TILAPIA + ARROZ", d: "250g tilapia cruda · 90g arroz crudo · 150g brócoli · 10g aceite oliva", kcal:700, p:58, c:72, g:13 },
+      { n: "TILAPIA + PAPA", d: "250g tilapia cruda · 200g papa cruda · 150g espinaca · 10g aceite oliva", kcal:690, p:57, c:68, g:13 },
+      { n: "LOMO + ARROZ", d: "200g lomo crudo · 90g arroz crudo · 150g brócoli · 10g aceite oliva", kcal:740, p:60, c:72, g:18 },
+      { n: "LOMO + CAMOTE", d: "200g lomo crudo · 200g camote crudo · 150g espinaca · 75g palta", kcal:750, p:58, c:68, g:28 },
+    ]
+  },
+  snack: {
+    label: "✠ SNACK",
+    opciones: [
+      { n: "YOGUR + PLÁTANO", d: "200g yogur griego Vakimu · 120g plátano", kcal:290, p:26, c:38, g:4 },
+      { n: "HUEVOS DUROS", d: "3 huevos sancochados (165g)", kcal:230, p:19, c:2, g:16 },
+      { n: "ATÚN + PAN INTEGRAL", d: "120g atún en agua escurrido · 60g pan integral", kcal:280, p:30, c:28, g:4 },
+      { n: "YOGUR + AVENA", d: "200g yogur griego Vakimu · 30g avena cruda", kcal:270, p:28, c:32, g:5 },
+    ]
+  },
+  cena: {
+    label: "☠ CENA",
+    opciones: [
+      { n: "POLLO + CAMOTE", d: "180g pechuga cruda · 150g camote crudo · 150g brócoli · 10g aceite oliva", kcal:520, p:52, c:42, g:14 },
+      { n: "POLLO + PAPA", d: "180g pechuga cruda · 150g papa cruda · 150g espinaca · 75g palta", kcal:530, p:51, c:38, g:24 },
+      { n: "TILAPIA + CAMOTE", d: "230g tilapia cruda · 150g camote crudo · 150g espinaca · 10g aceite oliva", kcal:510, p:53, c:40, g:12 },
+      { n: "TILAPIA + PAPA", d: "230g tilapia cruda · 150g papa cruda · 150g brócoli · 10g aceite oliva", kcal:500, p:52, c:37, g:12 },
+      { n: "ATÚN + CAMOTE", d: "200g atún en agua escurrido · 150g camote crudo · 150g brócoli · 75g palta", kcal:540, p:54, c:40, g:18 },
+      { n: "ATÚN + PAPA", d: "200g atún en agua escurrido · 150g papa cruda · 150g espinaca · 10g aceite oliva", kcal:490, p:53, c:36, g:11 },
+    ]
+  }
+};
+
+// Estado guardado en localStorage
+const KEYS = ['desayuno','almuerzo','snack','cena'];
+let state = {};
+
+function loadState() {
+  const saved = localStorage.getItem('macroState');
+  const savedDate = localStorage.getItem('macroDate');
+  const today = new Date().toDateString();
+  if (saved && savedDate === today) {
+    state = JSON.parse(saved);
+  } else {
+    state = { desayuno: null, almuerzo: null, snack: null, cena: null };
+    localStorage.setItem('macroDate', today);
+  }
+}
+
+function saveState() {
+  localStorage.setItem('macroState', JSON.stringify(state));
+}
+
+function resetAll() {
+  state = { desayuno: null, almuerzo: null, snack: null, cena: null };
+  saveState();
+  renderAll();
+  updateDashboard();
+}
+
+function select(meal, idx) {
+  state[meal] = state[meal] === idx ? null : idx;
+  saveState();
+  renderMeal(meal);
+  updateDashboard();
+}
+
+function toggleSection(meal) {
+  const el = document.getElementById('opts-' + meal);
+  const arrow = document.getElementById('arrow-' + meal);
+  const hidden = el.style.display === 'none';
+  el.style.display = hidden ? 'flex' : 'none';
+  arrow.textContent = hidden ? '▲' : '▼';
+}
+
+function barColor(val, meta) {
+  if (val === 0) return '#333';
+  const pct = val / meta * 100;
+  if (val > meta) return '#777';
+  if (pct >= 88) return '#ffffff';
+  return '#666';
+}
+
+function statusText(val, meta) {
+  if (val === 0) return '—';
+  const pct = val / meta * 100;
+  if (val > meta) return 'ALTO';
+  if (pct >= 88) return 'EN RANGO';
+  return 'BAJO';
+}
+
+function updateDashboard() {
+  let tot = { kcal:0, p:0, c:0, g:0 };
+  KEYS.forEach(k => {
+    if (state[k] !== null) {
+      const op = DATA[k].opciones[state[k]];
+      tot.kcal += op.kcal; tot.p += op.p; tot.c += op.c; tot.g += op.g;
+    }
+  });
+
+  const kc = barColor(tot.kcal, METAS.kcal);
+  document.getElementById('kcalNum').textContent = tot.kcal;
+  document.getElementById('kcalNum').style.color = kc;
+  document.getElementById('kcalBar').style.width = Math.min(tot.kcal/METAS.kcal*100,100)+'%';
+  document.getElementById('kcalBar').style.background = kc;
+
+  [['p','pVal','pBar',METAS.p],['c','cVal','cBar',METAS.c],['g','gVal','gBar',METAS.g]].forEach(([k,vi,bi,meta]) => {
+    const v = tot[k];
+    const col = barColor(v, meta);
+    document.getElementById(vi).textContent = v+'g / '+meta+'g · '+statusText(v,meta);
+    document.getElementById(vi).style.color = col;
+    document.getElementById(bi).style.width = Math.min(v/meta*100,100)+'%';
+    document.getElementById(bi).style.background = col;
+  });
+
+  const allSel = KEYS.every(k => state[k] !== null);
+  const tip = document.getElementById('tipBox');
+  if (allSel) {
+    tip.style.display = 'block';
+    if (tot.p >= 175 && tot.kcal >= 2300 && tot.kcal <= 2500)
+      tip.textContent = '⚔ PROTOCOLO CUMPLIDO — MÚSCULO EN MARCHA';
+    else if (tot.p < 150)
+      tip.textContent = '☠ PROTEÍNA INSUFICIENTE — AJUSTA LA COMIDA';
+    else if (tot.kcal > 2600)
+      tip.textContent = '✠ CALORÍAS ALTAS — REVISA LAS PORCIONES';
+    else
+      tip.textContent = '☩ CASI AHÍ — AJUSTA PARA COMPLETAR';
+  } else {
+    tip.style.display = 'none';
+  }
+
+  // Actualizar kcal en headers de comidas
+  KEYS.forEach(k => {
+    const el = document.getElementById('mealkcal-'+k);
+    if (el) el.textContent = state[k] !== null ? DATA[k].opciones[state[k]].kcal+' KCAL' : '';
+  });
+}
+
+function renderMeal(meal) {
+  const container = document.getElementById('opts-' + meal);
+  if (!container) return;
+  container.innerHTML = '';
+  DATA[meal].opciones.forEach((op, idx) => {
+    const sel = state[meal] === idx;
+    const div = document.createElement('div');
+    div.className = 'option' + (sel ? ' sel' : '');
+    div.onclick = () => select(meal, idx);
+    div.innerHTML = `
+      <div class="opt-top">
+        <span class="opt-name">${sel ? '▶ ' : ''}${op.n}</span>
+        <span class="opt-kcal">${op.kcal}</span>
+      </div>
+      <div class="opt-detail">${op.d}</div>
+      <div class="opt-pills">
+        <span class="pill">P:${op.p}</span>
+        <span class="pill">C:${op.c}</span>
+        <span class="pill">G:${op.g}</span>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function renderAll() {
+  const container = document.getElementById('meals');
+  container.innerHTML = '';
+  KEYS.forEach(meal => {
+    const sec = document.createElement('div');
+    sec.className = 'meal-section';
+    sec.innerHTML = `
+      <div class="meal-header" onclick="toggleSection('${meal}')">
+        <span class="meal-title">${DATA[meal].label}</span>
+        <div class="meal-meta">
+          <span class="meal-kcal" id="mealkcal-${meal}"></span>
+          <span class="meal-toggle" id="arrow-${meal}">▲</span>
+        </div>
+      </div>
+      <div class="options" id="opts-${meal}" style="display:flex;flex-direction:column;gap:6px;"></div>`;
+    container.appendChild(sec);
+    renderMeal(meal);
+  });
+}
+
+// Fecha
+const d = new Date();
+document.getElementById('dateLabel').textContent =
+  d.toLocaleDateString('es-PE', {weekday:'long', day:'numeric', month:'long'}).toUpperCase();
+
+// Init
+loadState();
+renderAll();
+updateDashboard();
+
+// Ocultar banner si ya está instalada como app
+if (window.navigator.standalone) {
+  document.getElementById('installBanner').style.display = 'none';
+}
+</script>
+</body>
+</html>
